@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Do You Love Me?</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        font-family: 'Poppins', sans-serif;
+        background: linear-gradient(135deg, #ffdde1, #fad0c4);
+        overflow: hidden;
+        text-align: center;
+    }
+
+    h1 {
+        margin: 20px 0;
+        color: #ff4d88;
+        font-size: 2.5em;
+    }
+
+    #buttonContainer {
+        display: flex;
+        justify-content: center;
+        margin-top: 20px;
+        gap: 15px;
+    }
+
+    .btn {
+        padding: 12px 30px;
+        font-size: 18px;
+        border: none;
+        border-radius: 30px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: 0.3s;
+    }
+
+    #yesBtn {
+        background: white;
+        color: #ff4d88;
+        transition: all 0.3s ease;
+    }
+
+    #noBtn {
+        background: #ff4d88;
+        color: white;
+    }
+
+    #yesBtn:hover, #noBtn:hover {
+        transform: scale(1.1);
+    }
+
+    #audioSection {
+        display: none;
+        margin-top: 30px;
+        text-align: center;
+    }
+
+    #vinyl {
+        width: 200px;
+        height: 200px;
+        background: radial-gradient(circle, black 0%, #222 70%);
+        border-radius: 50%;
+        margin: 20px auto;
+        position: relative;
+        transition: transform 0.1s linear;
+    }
+
+    #vinyl::before {
+        content: '';
+        position: absolute;
+        top: 50%; left: 50%;
+        transform: translate(-50%, -50%);
+        width: 20px;
+        height: 20px;
+        background: white;
+        border-radius: 50%;
+    }
+
+    #pressBtn {
+        padding: 10px 25px;
+        font-size: 18px;
+        border-radius: 25px;
+        border: none;
+        background: #ff69b4;
+        color: white;
+        cursor: pointer;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    #audioDuration {
+        font-size: 14px;
+        color: #333;
+    }
+
+    /* Envelope & letter */
+    #envelopeContainer {
+        display: none;
+        position: relative;
+        width: 300px;
+        height: 200px;
+        perspective: 1000px;
+        margin-top: 30px;
+    }
+
+    #envelope {
+        width: 100%;
+        height: 100%;
+        background: #ffb6c1;
+        border-radius: 15px;
+        transform-style: preserve-3d;
+        transition: transform 1s;
+        cursor: pointer;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    #envelope.open {
+        transform: rotateY(180deg);
+    }
+
+    #letter {
+        width: 90%;
+        height: 90%;
+        background: white;
+        border-radius: 10px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        font-size: 24px;
+        text-align: center;
+        padding: 15px;
+        box-sizing: border-box;
+        backface-visibility: hidden;
+        position: absolute;
+    }
+
+    #letterBack {
+        transform: rotateY(180deg);
+    }
+</style>
+</head>
+<body>
+
+<h1>Do you love me?</h1>
+
+<div id="buttonContainer">
+    <button class="btn" id="yesBtn" onclick="showAudioSection()">Yes</button>
+    <button class="btn" id="noBtn" onclick="growYes()">No</button>
+</div>
+
+<div id="audioSection">
+    <p>Listen to the audio 💖</p>
+    <div id="vinyl"></div>
+    <button id="pressBtn" onclick="playAudio()">Press to Play</button>
+    <div id="audioDuration"></div>
+</div>
+
+<!-- GitHub Pages hosted audio -->
+<audio id="audioPlayer" src="https://zaimendoza460-oss.github.io/zaimendoza460-oss/lv_0_20260214113547.mp3"></audio>
+
+<div id="envelopeContainer">
+    <div id="envelope" onclick="openLetter()">
+        <div id="letter">
+            <p>Yes 💖</p>
+            <p><strong>From your loving gf</strong></p>
+        </div>
+        <div id="letterBack" class="letterBack"></div>
+    </div>
+</div>
+
+<script>
+    let yesBtn = document.getElementById("yesBtn");
+    let size = 1;
+
+    // Grow Yes button when No clicked
+    function growYes() {
+        size += 0.2;
+        yesBtn.style.transform = `scale(${size})`;
+    }
+
+    // Show audio section
+    function showAudioSection() {
+        document.getElementById("buttonContainer").style.display = "none";
+        document.getElementById("audioSection").style.display = "block";
+
+        // Show total duration
+        const audio = document.getElementById("audioPlayer");
+        audio.onloadedmetadata = function() {
+            const minutes = Math.floor(audio.duration / 60);
+            const seconds = Math.floor(audio.duration % 60).toString().padStart(2,'0');
+            document.getElementById("audioDuration").innerText = `Duration: ${minutes}:${seconds}`;
+        }
+    }
+
+    // Play audio and spin vinyl
+    function playAudio() {
+        const audio = document.getElementById("audioPlayer");
+        const vinyl = document.getElementById("vinyl");
+        document.getElementById("pressBtn").style.display = "none";
+
+        audio.play();
+        let angle = 0;
+        const spin = setInterval(() => {
+            angle += 5;
+            vinyl.style.transform = `rotate(${angle}deg)`;
+        }, 50);
+
+        audio.onended = function() {
+            clearInterval(spin);
+            document.getElementById("audioSection").style.display = "none";
+            showEnvelope();
+        };
+    }
+
+    // Show envelope
+    function showEnvelope() {
+        document.getElementById("envelopeContainer").style.display = "block";
+    }
+
+    // Flip envelope
+    function openLetter() {
+        document.getElementById("envelope").classList.add("open");
+    }
+</script>
+
+</body>
+</html>
